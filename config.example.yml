@@ -1,0 +1,79 @@
+# AsciiDoc Link Checker — Configuration File
+# =============================================
+# Copy this file, rename it, edit as needed, and pass with:
+#   python check_links.py --config your-config.yml
+#
+# All settings are optional — defaults are shown below.
+# CLI flags (--no-external, --workers, etc.) override these values.
+
+# ── Paths ─────────────────────────────────────────────────────────────────────
+
+# Root directory of the repository to scan.
+# Use "." for current directory, or an absolute/relative path.
+root: "."
+
+# Where to write the Excel report.
+output_html: "link-check-report.html"
+output_csv:  "link-check-report.csv"
+
+# ── Performance ───────────────────────────────────────────────────────────────
+
+# Number of parallel threads used for external URL checks.
+# Increase for large repos with many external links (try 20-30).
+# Decrease if you hit rate limits on external sites.
+workers: 10
+
+# HTTP request timeout in seconds per URL.
+timeout: 10
+
+# How many times to retry a timed-out URL before marking it broken.
+retry: 1
+
+# ── Link types to check ───────────────────────────────────────────────────────
+# Set any to false to skip that category entirely.
+
+check_external: true    # https://... links — requires internet access
+check_relative: true    # link:../other/file.adoc[text]
+check_anchors:  true    # [[id]] / [#id] / <<id>> references
+check_xrefs:    true    # xref:file.adoc#section[text]
+check_includes: true    # include::path/to/file.adoc[]
+check_images:   true    # image::path/img.png[]
+check_mailto:   true    # mailto:user@example.com or bare emails
+
+# ── File extensions ───────────────────────────────────────────────────────────
+
+# Which file extensions to treat as AsciiDoc and scan.
+extensions:
+  - .adoc
+  - .asciidoc
+  - .asc
+
+# ── Skip patterns ─────────────────────────────────────────────────────────────
+# Regex patterns matched against the raw link string.
+# Any link matching one of these is silently skipped (not reported).
+# Useful for known-good internal links, placeholder URLs, etc.
+
+skip_patterns:
+  # Uncomment and edit examples below:
+  # - "^http://localhost"
+  # - "^https://staging\\.mycompany\\.com"
+  # - "example\\.com"
+  # - "^#"              # skip all local anchor references
+  # - "\\.pdf$"         # skip PDF links
+
+# ── Unverifiable patterns ─────────────────────────────────────────────────────
+# Regex patterns for URLs that should be marked UNVERIFIABLE instead of tested.
+# Use for internal/staging/VPN-only URLs that will always be unreachable
+# from the machine running the checker.
+# (localhost and private IP ranges are always unverifiable regardless.)
+
+unverifiable_patterns:
+  # Uncomment and edit examples below:
+  # - "staging\\.mycompany\\.com"
+  # - "internal\\.corp"
+  # - "preview\\."
+
+# ── HTTP behaviour ────────────────────────────────────────────────────────────
+
+# User-Agent header sent with external HTTP requests.
+user_agent: "AsciiDoc-Link-Checker/1.0 (link audit tool)"

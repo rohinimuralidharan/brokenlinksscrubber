@@ -1,0 +1,32 @@
+Source File,Line,Link Type,Raw Link,Resolved Path,Status,HTTP Code,Reason
+docs/guides/install.adoc,27,External URL,https://github.com/example/my-project.git,https://github.com/example/my-project.git,BROKEN,404,HTTP 404: Not Found
+docs/guides/install.adoc,40,Include,../shared/warnings.adoc,../shared/warnings.adoc,BROKEN,,Included file not found: ../shared/warnings.adoc
+docs/guides/install.adoc,48,Cross-reference (xref),../guides/advanced-config.adoc#tuning,../guides/advanced-config.adoc#tuning,BROKEN,,xref target file not found: ../guides/advanced-config.adoc
+docs/index.adoc,16,Cross-reference (xref),guides/release-notes.adoc,guides/release-notes.adoc,BROKEN,,xref target file not found: guides/release-notes.adoc
+docs/index.adoc,31,Relative File,shared/warnings.adoc,/home/claude/adoc-link-sentinel/tests/sample-repo/docs/shared/warnings.adoc,BROKEN,,File not found: shared/warnings.adoc
+docs/index.adoc,39,Include,shared/warnings.adoc,shared/warnings.adoc,BROKEN,,Included file not found: shared/warnings.adoc
+docs/index.adoc,55,External URL,https://this-url-does-not-exist-sentinel-test.com/missing,https://this-url-does-not-exist-sentinel-test.com/missing,BROKEN,,URL error: [Errno -2] Name or service not known
+docs/index.adoc,59,Relative File,guides/does-not-exist.adoc,/home/claude/adoc-link-sentinel/tests/sample-repo/docs/guides/does-not-exist.adoc,BROKEN,,File not found: guides/does-not-exist.adoc
+docs/index.adoc,63,Cross-reference (xref),guides/deleted-page.adoc#some-section,guides/deleted-page.adoc#some-section,BROKEN,,xref target file not found: guides/deleted-page.adoc
+docs/index.adoc,75,Image,screenshots/missing-screenshot.png,screenshots/missing-screenshot.png,BROKEN,,Image file not found: screenshots/missing-screenshot.png
+docs/index.adoc,79,Include,shared/missing-shared-file.adoc,shared/missing-shared-file.adoc,BROKEN,,Included file not found: shared/missing-shared-file.adoc
+docs/index.adoc,67,Cross-reference (xref),guides/install.adoc#nonexistent-anchor,guides/install.adoc#nonexistent-anchor,WARNING,,File found but anchor '#nonexistent-anchor' not defined in it
+docs/guides/install.adoc,18,External URL,https://docs.python.org/3/,https://docs.python.org/3/,UNVERIFIABLE,403,HTTP 403 — server blocks automated requests
+docs/index.adoc,25,External URL,https://www.python.org,https://www.python.org,UNVERIFIABLE,403,HTTP 403 — server blocks automated requests
+docs/index.adoc,26,External URL,https://asciidoctor.org,https://asciidoctor.org,UNVERIFIABLE,403,HTTP 403 — server blocks automated requests
+shared/warnings.adoc,5,External URL,https://www.example.com/support,https://www.example.com/support,UNVERIFIABLE,403,HTTP 403 — server blocks automated requests
+docs/guides/install.adoc,4,Anchor,install-overview,install-overview,OK,,Anchor definition
+docs/guides/install.adoc,9,Cross-reference (xref),../index.adoc#overview,../index.adoc#overview,OK,,File and anchor both found
+docs/guides/install.adoc,11,Anchor,prerequisites,prerequisites,OK,,Anchor definition
+docs/guides/install.adoc,20,Anchor,install-steps,install-steps,OK,,Anchor definition
+docs/guides/install.adoc,38,Image,../images/logo.png,../images/logo.png,OK,,Image file found (relative to source)
+docs/guides/install.adoc,42,Anchor,next-steps,next-steps,OK,,Anchor definition
+docs/guides/install.adoc,45,Cross-reference (xref),../index.adoc#working-links,../index.adoc#working-links,OK,,File and anchor both found
+docs/index.adoc,8,Anchor,overview,overview,OK,,Anchor definition
+docs/index.adoc,14,Cross-reference (xref),guides/install.adoc,guides/install.adoc,OK,,xref target file found
+docs/index.adoc,20,Anchor,working-links,working-links,OK,,Anchor definition
+docs/index.adoc,30,Relative File,guides/install.adoc,/home/claude/adoc-link-sentinel/tests/sample-repo/docs/guides/install.adoc,OK,,File exists
+docs/index.adoc,35,Image,logo.png,logo.png,OK,,Image file found in docs/images/
+docs/index.adoc,48,Email (mailto),docs@example.com,docs@example.com,OK,,Valid email format
+docs/index.adoc,50,Anchor,broken-links,broken-links,OK,,Anchor definition
+docs/index.adoc,71,Anchor,anchor-that-was-never-defined,anchor-that-was-never-defined,OK,,Anchor definition

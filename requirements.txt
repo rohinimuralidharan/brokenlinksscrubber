@@ -1,0 +1,12 @@
+# AsciiDoc Link Sentinel — Python dependencies
+#
+# The tool itself uses Python standard library only (no pip install needed).
+# The only optional dependency is pyyaml, required only if you use a config file.
+#
+# To install:
+#   pip install pyyaml
+#
+# Without pyyaml, use CLI flags (--workers, --timeout, --no-external, etc.)
+# instead of a config file — all features still work.
+
+pyyaml>=6.0   # optional — only needed for --config

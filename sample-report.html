@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AsciiDoc Link Sentinel — Report</title>
+<style>
+  :root {
+    --ok:      #1e7e34;  --ok-bg:      #d4edda;
+    --broken:  #721c24;  --broken-bg:  #f8d7da;
+    --warn:    #856404;  --warn-bg:    #fff3cd;
+    --unver:   #5a4a00;  --unver-bg:   #ffeaa7;
+    --skip:    #555;     --skip-bg:    #e9ecef;
+    --blue:    #1F497D;
+    --blue2:   #4472C4;
+    --row-alt: #f4f7fb;
+    --border:  #dee2e6;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+          font-size: 14px; color: #212529; background: #f8f9fa; }
+  a { color: var(--blue2); }
+
+  /* ── Header ── */
+  .header { background: var(--blue); color: #fff; padding: 20px 32px; }
+  .header h1 { font-size: 22px; font-weight: 700; margin-bottom: 4px; }
+  .header .meta { font-size: 12px; opacity: .75; }
+
+  /* ── Layout ── */
+  .container { max-width: 1400px; margin: 0 auto; padding: 24px 32px; }
+
+  /* ── Summary cards ── */
+  .cards { display: flex; gap: 14px; flex-wrap: wrap; margin-bottom: 28px; }
+  .card { flex: 1; min-width: 120px; background: #fff; border: 1px solid var(--border);
+           border-radius: 8px; padding: 16px 20px; text-align: center; }
+  .card .num { font-size: 36px; font-weight: 700; line-height: 1; }
+  .card .lbl { font-size: 12px; color: #666; margin-top: 4px; text-transform: uppercase; letter-spacing: .05em; }
+  .card.ok     .num { color: var(--ok); }
+  .card.broken .num { color: var(--broken); }
+  .card.warn   .num { color: var(--warn); }
+  .card.unver  .num { color: #b8860b; }
+  .card.skip   .num { color: var(--skip); }
+
+  /* ── Section headings ── */
+  h2 { font-size: 16px; font-weight: 700; color: var(--blue);
+        border-bottom: 2px solid var(--blue2); padding-bottom: 6px;
+        margin: 28px 0 14px; }
+
+  /* ── Breakdown table ── */
+  .breakdown { width: 100%; border-collapse: collapse; margin-bottom: 28px; background: #fff;
+                border: 1px solid var(--border); border-radius: 6px; overflow: hidden; }
+  .breakdown th { background: var(--blue2); color: #fff; text-align: center;
+                   padding: 8px 12px; font-size: 12px; text-transform: uppercase; }
+  .breakdown td { padding: 8px 12px; border-bottom: 1px solid var(--border); text-align: center; }
+  .breakdown td:first-child { text-align: left; font-weight: 500; }
+  .breakdown tr:last-child td { border-bottom: none; }
+  .breakdown tr:nth-child(even) td { background: var(--row-alt); }
+  .num-ok     { color: var(--ok);     font-weight: 600; }
+  .num-broken { color: var(--broken); font-weight: 600; }
+  .num-warn   { color: var(--warn);   font-weight: 600; }
+  .num-unver  { color: #b8860b;       font-weight: 600; }
+
+  /* ── Top files table ── */
+  .topfiles { width: 100%; border-collapse: collapse; margin-bottom: 28px; background: #fff;
+               border: 1px solid var(--border); border-radius: 6px; overflow: hidden; }
+  .topfiles th { background: var(--blue2); color: #fff; text-align: left;
+                  padding: 8px 14px; font-size: 12px; }
+  .topfiles td { padding: 8px 14px; border-bottom: 1px solid var(--border); }
+  .topfiles td:last-child { font-weight: 700; color: var(--broken); text-align: center; }
+  .topfiles tr:last-child td { border-bottom: none; }
+  .topfiles tr:nth-child(even) td { background: var(--row-alt); }
+
+  /* ── Filters ── */
+  .filters { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; align-items: center; }
+  .filters label { font-size: 12px; font-weight: 600; color: #555; }
+  .filters select, .filters input {
+    padding: 6px 10px; border: 1px solid var(--border); border-radius: 4px;
+    font-size: 13px; background: #fff; color: #212529; }
+  .filters input { width: 260px; }
+  .btn { padding: 6px 14px; background: var(--blue2); color: #fff; border: none;
+          border-radius: 4px; cursor: pointer; font-size: 13px; }
+  .btn:hover { background: var(--blue); }
+  .count-label { font-size: 12px; color: #666; margin-left: auto; }
+
+  /* ── Main results table ── */
+  .results-wrap { overflow-x: auto; }
+  table.results { width: 100%; border-collapse: collapse; background: #fff;
+                   border: 1px solid var(--border); border-radius: 6px; overflow: hidden; font-size: 13px; }
+  table.results th {
+    background: var(--blue); color: #fff; text-align: left;
+    padding: 9px 12px; font-size: 11px; text-transform: uppercase;
+    letter-spacing: .04em; cursor: pointer; user-select: none; white-space: nowrap; }
+  table.results th:hover { background: var(--blue2); }
+  table.results th::after { content: " ⇅"; opacity: .5; }
+  table.results td { padding: 7px 12px; border-bottom: 1px solid var(--border);
+                      vertical-align: top; word-break: break-all; }
+  table.results tr:last-child td { border-bottom: none; }
+  table.results tr:nth-child(even) td { background: var(--row-alt); }
+  table.results tr:hover td { background: #e8f0fe; }
+  .col-line    { width: 50px;  text-align: center; }
+  .col-status  { width: 130px; }
+  .col-code    { width: 70px;  text-align: center; }
+  .col-type    { width: 160px; }
+
+  /* ── Badges ── */
+  .badge { display: inline-block; padding: 2px 8px; border-radius: 12px;
+            font-size: 11px; font-weight: 700; white-space: nowrap; }
+  .badge-ok            { background: var(--ok-bg);    color: var(--ok); }
+  .badge-broken        { background: var(--broken-bg); color: var(--broken); }
+  .badge-warning       { background: var(--warn-bg);  color: var(--warn); }
+  .badge-unverifiable  { background: var(--unver-bg); color: var(--unver); }
+  .badge-skipped       { background: var(--skip-bg);  color: var(--skip); }
+
+  /* ── Row highlight on status ── */
+  tr.row-broken td   { background: #fff5f5 !important; }
+  tr.row-warning td  { background: #fffbf0 !important; }
+  tr.row-broken:hover td  { background: #fde8e8 !important; }
+  tr.row-warning:hover td { background: #fff3cc !important; }
+
+  /* ── No results message ── */
+  .no-results { text-align: center; padding: 32px; color: #999; }
+
+  /* ── Footer ── */
+  .footer { text-align: center; font-size: 11px; color: #999; padding: 20px; margin-top: 12px; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>🔍 AsciiDoc Link Sentinel — Report</h1>
+  <div class="meta">
+    Scanned: <strong>/home/claude/adoc-link-sentinel/tests/sample-repo</strong> &nbsp;|&nbsp;
+    Generated: <strong>2026-05-17 19:39:41</strong> &nbsp;|&nbsp;
+    Version: 2.0.0
+  </div>
+</div>
+
+<div class="container">
+
+  <!-- Summary cards -->
+  <div class="cards">
+    <div class="card"><div class="num">31</div><div class="lbl">Total Links</div></div>
+    <div class="card ok"><div class="num">15</div><div class="lbl">✓ OK</div></div>
+    <div class="card broken"><div class="num">11</div><div class="lbl">✗ Broken</div></div>
+    <div class="card warn"><div class="num">1</div><div class="lbl">⚠ Warning</div></div>
+    <div class="card unver"><div class="num">4</div><div class="lbl">? Unverifiable</div></div>
+    <div class="card skip"><div class="num">0</div><div class="lbl">– Skipped</div></div>
+  </div>
+
+  <!-- Breakdown by type -->
+  <h2>Breakdown by Link Type</h2>
+  <table class="breakdown">
+    <thead><tr>
+      <th style="text-align:left">Link Type</th>
+      <th>Total</th><th>OK</th><th>Broken</th><th>Warning</th><th>Unverifiable</th>
+    </tr></thead>
+    <tbody>
+      <tr>
+        <td>External URL</td>
+        <td>6</td>
+        <td class="num-ok">0</td>
+        <td class="num-broken">2</td>
+        <td class="num-warn">0</td>
+        <td class="num-unver">4</td>
+      </tr>
+      <tr>
+        <td>Relative File</td>
+        <td>3</td>
+        <td class="num-ok">1</td>
+        <td class="num-broken">2</td>
+        <td class="num-warn">0</td>
+        <td class="num-unver">0</td>
+      </tr>
+      <tr>
+        <td>Anchor</td>
+        <td>8</td>
+        <td class="num-ok">8</td>
+        <td class="num-broken">0</td>
+        <td class="num-warn">0</td>
+        <td class="num-unver">0</td>
+      </tr>
+      <tr>
+        <td>Cross-reference (xref)</td>
+        <td>7</td>
+        <td class="num-ok">3</td>
+        <td class="num-broken">3</td>
+        <td class="num-warn">1</td>
+        <td class="num-unver">0</td>
+      </tr>
+      <tr>
+        <td>Include</td>
+        <td>3</td>
+        <td class="num-ok">0</td>
+        <td class="num-broken">3</td>
+        <td class="num-warn">0</td>
+        <td class="num-unver">0</td>
+      </tr>
+      <tr>
+        <td>Image</td>
+        <td>3</td>
+        <td class="num-ok">2</td>
+        <td class="num-broken">1</td>
+        <td class="num-warn">0</td>
+        <td class="num-unver">0</td>
+      </tr>
+      <tr>
+        <td>Email (mailto)</td>
+        <td>1</td>
+        <td class="num-ok">1</td>
+        <td class="num-broken">0</td>
+        <td class="num-warn">0</td>
+        <td class="num-unver">0</td>
+      </tr>
+    </tbody>
+  </table>
+  <h2>Files with Most Broken Links</h2>
+  <table class="topfiles">
+    <thead><tr><th>Source File</th><th>Broken Count</th></tr></thead>
+    <tbody>
+      <tr><td><code>docs/index.adoc</code></td><td>8</td></tr>
+      <tr><td><code>docs/guides/install.adoc</code></td><td>3</td></tr>
+    </tbody>
+  </table>
+
+  <h2>All Links</h2>
+
+  <div class="filters">
+    <label>Status:</label>
+    <select id="fStatus" onchange="applyFilters()">
+      <option value="">All</option>
+      <option value="BROKEN">Broken</option>
+      <option value="WARNING">Warning</option>
+      <option value="UNVERIFIABLE">Unverifiable</option>
+      <option value="OK">OK</option>
+      <option value="SKIPPED">Skipped</option>
+    </select>
+    <label>Type:</label>
+    <select id="fType" onchange="applyFilters()">
+      <option value="">All</option>
+      <option value="External URL">External URL</option>
+      <option value="Relative File">Relative File</option>
+      <option value="Anchor">Anchor</option>
+      <option value="Cross-reference (xref)">Cross-reference (xref)</option>
+      <option value="Include">Include</option>
+      <option value="Image">Image</option>
+      <option value="Email (mailto)">Email (mailto)</option>
+    </select>
+    <label>Search:</label>
+    <input type="text" id="fSearch" placeholder="file, link, or reason…" oninput="applyFilters()">
+    <button class="btn" onclick="resetFilters()">Reset</button>
+    <span class="count-label" id="countLabel">31 links</span>
+  </div>
+
+  <div class="results-wrap">
+  <table class="results" id="resultsTable">
+    <thead><tr>
+      <th onclick="sortTable(0)">Source File</th>
+      <th class="col-line" onclick="sortTable(1)">Line</th>
+      <th class="col-type" onclick="sortTable(2)">Link Type</th>
+      <th onclick="sortTable(3)">Raw Link</th>
+      <th class="col-status" onclick="sortTable(5)">Status</th>
+      <th class="col-code" onclick="sortTable(6)">HTTP</th>
+      <th onclick="sortTable(7)">Reason</th>
+    </tr></thead>
+    <tbody id="tableBody"></tbody>
+  </table>
+  <div class="no-results" id="noResults" style="display:none">No links match the current filters.</div>
+  </div>
+
+</div>
+
+<div class="footer">
+  AsciiDoc Link Sentinel v2.0.0 &nbsp;|&nbsp;
+  Rows sorted: Broken → Warning → Unverifiable → OK → Skipped
+</div>
+
+<script>
+const ALL_ROWS = [{"file": "docs/guides/install.adoc", "line": 27, "type": "External URL", "raw": "https://github.com/example/my-project.git", "resolved": "https://github.com/example/my-project.git", "status": "BROKEN", "code": 404, "reason": "HTTP 404: Not Found"}, {"file": "docs/guides/install.adoc", "line": 40, "type": "Include", "raw": "../shared/warnings.adoc", "resolved": "../shared/warnings.adoc", "status": "BROKEN", "code": "", "reason": "Included file not found: ../shared/warnings.adoc"}, {"file": "docs/guides/install.adoc", "line": 48, "type": "Cross-reference (xref)", "raw": "../guides/advanced-config.adoc#tuning", "resolved": "../guides/advanced-config.adoc#tuning", "status": "BROKEN", "code": "", "reason": "xref target file not found: ../guides/advanced-config.adoc"}, {"file": "docs/index.adoc", "line": 16, "type": "Cross-reference (xref)", "raw": "guides/release-notes.adoc", "resolved": "guides/release-notes.adoc", "status": "BROKEN", "code": "", "reason": "xref target file not found: guides/release-notes.adoc"}, {"file": "docs/index.adoc", "line": 31, "type": "Relative File", "raw": "shared/warnings.adoc", "resolved": "/home/claude/adoc-link-sentinel/tests/sample-repo/docs/shared/warnings.adoc", "status": "BROKEN", "code": "", "reason": "File not found: shared/warnings.adoc"}, {"file": "docs/index.adoc", "line": 39, "type": "Include", "raw": "shared/warnings.adoc", "resolved": "shared/warnings.adoc", "status": "BROKEN", "code": "", "reason": "Included file not found: shared/warnings.adoc"}, {"file": "docs/index.adoc", "line": 55, "type": "External URL", "raw": "https://this-url-does-not-exist-sentinel-test.com/missing", "resolved": "https://this-url-does-not-exist-sentinel-test.com/missing", "status": "BROKEN", "code": "", "reason": "URL error: [Errno -2] Name or service not known"}, {"file": "docs/index.adoc", "line": 59, "type": "Relative File", "raw": "guides/does-not-exist.adoc", "resolved": "/home/claude/adoc-link-sentinel/tests/sample-repo/docs/guides/does-not-exist.adoc", "status": "BROKEN", "code": "", "reason": "File not found: guides/does-not-exist.adoc"}, {"file": "docs/index.adoc", "line": 63, "type": "Cross-reference (xref)", "raw": "guides/deleted-page.adoc#some-section", "resolved": "guides/deleted-page.adoc#some-section", "status": "BROKEN", "code": "", "reason": "xref target file not found: guides/deleted-page.adoc"}, {"file": "docs/index.adoc", "line": 75, "type": "Image", "raw": "screenshots/missing-screenshot.png", "resolved": "screenshots/missing-screenshot.png", "status": "BROKEN", "code": "", "reason": "Image file not found: screenshots/missing-screenshot.png"}, {"file": "docs/index.adoc", "line": 79, "type": "Include", "raw": "shared/missing-shared-file.adoc", "resolved": "shared/missing-shared-file.adoc", "status": "BROKEN", "code": "", "reason": "Included file not found: shared/missing-shared-file.adoc"}, {"file": "docs/index.adoc", "line": 67, "type": "Cross-reference (xref)", "raw": "guides/install.adoc#nonexistent-anchor", "resolved": "guides/install.adoc#nonexistent-anchor", "status": "WARNING", "code": "", "reason": "File found but anchor '#nonexistent-anchor' not defined in it"}, {"file": "docs/guides/install.adoc", "line": 18, "type": "External URL", "raw": "https://docs.python.org/3/", "resolved": "https://docs.python.org/3/", "status": "UNVERIFIABLE", "code": 403, "reason": "HTTP 403 \u2014 server blocks automated requests"}, {"file": "docs/index.adoc", "line": 25, "type": "External URL", "raw": "https://www.python.org", "resolved": "https://www.python.org", "status": "UNVERIFIABLE", "code": 403, "reason": "HTTP 403 \u2014 server blocks automated requests"}, {"file": "docs/index.adoc", "line": 26, "type": "External URL", "raw": "https://asciidoctor.org", "resolved": "https://asciidoctor.org", "status": "UNVERIFIABLE", "code": 403, "reason": "HTTP 403 \u2014 server blocks automated requests"}, {"file": "shared/warnings.adoc", "line": 5, "type": "External URL", "raw": "https://www.example.com/support", "resolved": "https://www.example.com/support", "status": "UNVERIFIABLE", "code": 403, "reason": "HTTP 403 \u2014 server blocks automated requests"}, {"file": "docs/guides/install.adoc", "line": 4, "type": "Anchor", "raw": "install-overview", "resolved": "install-overview", "status": "OK", "code": "", "reason": "Anchor definition"}, {"file": "docs/guides/install.adoc", "line": 9, "type": "Cross-reference (xref)", "raw": "../index.adoc#overview", "resolved": "../index.adoc#overview", "status": "OK", "code": "", "reason": "File and anchor both found"}, {"file": "docs/guides/install.adoc", "line": 11, "type": "Anchor", "raw": "prerequisites", "resolved": "prerequisites", "status": "OK", "code": "", "reason": "Anchor definition"}, {"file": "docs/guides/install.adoc", "line": 20, "type": "Anchor", "raw": "install-steps", "resolved": "install-steps", "status": "OK", "code": "", "reason": "Anchor definition"}, {"file": "docs/guides/install.adoc", "line": 38, "type": "Image", "raw": "../images/logo.png", "resolved": "../images/logo.png", "status": "OK", "code": "", "reason": "Image file found (relative to source)"}, {"file": "docs/guides/install.adoc", "line": 42, "type": "Anchor", "raw": "next-steps", "resolved": "next-steps", "status": "OK", "code": "", "reason": "Anchor definition"}, {"file": "docs/guides/install.adoc", "line": 45, "type": "Cross-reference (xref)", "raw": "../index.adoc#working-links", "resolved": "../index.adoc#working-links", "status": "OK", "code": "", "reason": "File and anchor both found"}, {"file": "docs/index.adoc", "line": 8, "type": "Anchor", "raw": "overview", "resolved": "overview", "status": "OK", "code": "", "reason": "Anchor definition"}, {"file": "docs/index.adoc", "line": 14, "type": "Cross-reference (xref)", "raw": "guides/install.adoc", "resolved": "guides/install.adoc", "status": "OK", "code": "", "reason": "xref target file found"}, {"file": "docs/index.adoc", "line": 20, "type": "Anchor", "raw": "working-links", "resolved": "working-links", "status": "OK", "code": "", "reason": "Anchor definition"}, {"file": "docs/index.adoc", "line": 30, "type": "Relative File", "raw": "guides/install.adoc", "resolved": "/home/claude/adoc-link-sentinel/tests/sample-repo/docs/guides/install.adoc", "status": "OK", "code": "", "reason": "File exists"}, {"file": "docs/index.adoc", "line": 35, "type": "Image", "raw": "logo.png", "resolved": "logo.png", "status": "OK", "code": "", "reason": "Image file found in docs/images/"}, {"file": "docs/index.adoc", "line": 48, "type": "Email (mailto)", "raw": "docs@example.com", "resolved": "docs@example.com", "status": "OK", "code": "", "reason": "Valid email format"}, {"file": "docs/index.adoc", "line": 50, "type": "Anchor", "raw": "broken-links", "resolved": "broken-links", "status": "OK", "code": "", "reason": "Anchor definition"}, {"file": "docs/index.adoc", "line": 71, "type": "Anchor", "raw": "anchor-that-was-never-defined", "resolved": "anchor-that-was-never-defined", "status": "OK", "code": "", "reason": "Anchor definition"}];
+
+const STATUS_CLASS = {
+  "BROKEN":       "row-broken",
+  "WARNING":      "row-warning",
+};
+
+const BADGE = {
+  "OK":           '<span class="badge badge-ok">✓ OK</span>',
+  "BROKEN":       '<span class="badge badge-broken">✗ BROKEN</span>',
+  "WARNING":      '<span class="badge badge-warning">⚠ WARNING</span>',
+  "UNVERIFIABLE": '<span class="badge badge-unverifiable">? UNVERIFIABLE</span>',
+  "SKIPPED":      '<span class="badge badge-skipped">– SKIPPED</span>',
+};
+
+function esc(s) {
+  return String(s ?? "")
+    .replace(/&/g,"&amp;").replace(/</g,"&lt;")
+    .replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+}
+
+let sortCol = -1, sortAsc = true;
+
+function renderRows(rows) {
+  const tbody = document.getElementById("tableBody");
+  const noRes = document.getElementById("noResults");
+  const lbl   = document.getElementById("countLabel");
+  if (!rows.length) {
+    tbody.innerHTML = "";
+    noRes.style.display = "";
+    lbl.textContent = "0 links";
+    return;
+  }
+  noRes.style.display = "none";
+  lbl.textContent = rows.length + " link" + (rows.length !== 1 ? "s" : "");
+  tbody.innerHTML = rows.map(r => {
+    const cls = STATUS_CLASS[r.status] || "";
+    const badge = BADGE[r.status] || esc(r.status);
+    return `<tr class="${cls}">
+      <td><code>${esc(r.file)}</code></td>
+      <td class="col-line">${esc(r.line)}</td>
+      <td class="col-type">${esc(r.type)}</td>
+      <td><code>${esc(r.raw)}</code></td>
+      <td class="col-status">${badge}</td>
+      <td class="col-code">${esc(r.code)}</td>
+      <td>${esc(r.reason)}</td>
+    </tr>`;
+  }).join("");
+}
+
+function applyFilters() {
+  const fStatus = document.getElementById("fStatus").value;
+  const fType   = document.getElementById("fType").value;
+  const fSearch = document.getElementById("fSearch").value.toLowerCase();
+  let rows = ALL_ROWS.filter(r => {
+    if (fStatus && r.status !== fStatus) return false;
+    if (fType   && r.type   !== fType)   return false;
+    if (fSearch && ![r.file, r.raw, r.reason, r.type, r.resolved]
+        .some(v => String(v).toLowerCase().includes(fSearch))) return false;
+    return true;
+  });
+  if (sortCol >= 0) rows = sortRows(rows, sortCol, sortAsc);
+  renderRows(rows);
+}
+
+function resetFilters() {
+  document.getElementById("fStatus").value = "";
+  document.getElementById("fType").value   = "";
+  document.getElementById("fSearch").value = "";
+  sortCol = -1; sortAsc = true;
+  renderRows(ALL_ROWS);
+}
+
+const COL_KEYS = ["file","line","type","raw","resolved","status","code","reason"];
+
+function sortRows(rows, col, asc) {
+  const key = COL_KEYS[col];
+  return [...rows].sort((a,b) => {
+    const av = String(a[key] ?? ""), bv = String(b[key] ?? "");
+    return asc ? av.localeCompare(bv) : bv.localeCompare(av);
+  });
+}
+
+function sortTable(col) {
+  if (sortCol === col) sortAsc = !sortAsc;
+  else { sortCol = col; sortAsc = true; }
+  applyFilters();
+}
+
+// Initial render
+renderRows(ALL_ROWS);
+</script>
+</body>
+</html>
